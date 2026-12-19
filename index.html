@@ -352,5 +352,53 @@ signal === "WAIT" ? "No confirmed entry. " + reasons.join(", ") :
 "Conditions aligned: " + reasons.join(", ");
 }
 </script>
+ <script>
+const backtest = document.createElement("div");
+backtest.className = "card";
+backtest.innerHTML = `
+<h3>NASRA AI BACKTESTING ENGINE</h3>
+<p>Historical signal performance tracker</p>
+<div>Trades tested: <strong id="btTotal">0</strong></div>
+<div>Wins: <strong id="btWins">0</strong></div>
+<div>Losses: <strong id="btLosses">0</strong></div>
+<div>Win rate: <strong id="btRate">0%</strong></div>
+<button id="btWin">Record Win</button>
+<button id="btLoss">Record Loss</button>
+<button id="btReset">Reset Results</button>
+<p id="btStatus">Ready for testing.</p>
+`;
+document.body.insertBefore(backtest, document.body.lastElementChild);
+
+let wins = 0;
+let losses = 0;
+
+function updateBacktest() {
+const total = wins + losses;
+document.getElementById("btTotal").textContent = total;
+document.getElementById("btWins").textContent = wins;
+document.getElementById("btLosses").textContent = losses;
+document.getElementById("btRate").textContent =
+total ? (wins / total * 100).toFixed(1) + "%" : "0%";
+}
+
+document.getElementById("btWin").onclick = () => {
+wins++;
+updateBacktest();
+document.getElementById("btStatus").textContent = "Win recorded.";
+};
+
+document.getElementById("btLoss").onclick = () => {
+losses++;
+updateBacktest();
+document.getElementById("btStatus").textContent = "Loss recorded.";
+};
+
+document.getElementById("btReset").onclick = () => {
+wins = 0;
+losses = 0;
+updateBacktest();
+document.getElementById("btStatus").textContent = "Results reset.";
+};
+ </script>
 </body>
 </html>
