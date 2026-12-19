@@ -305,6 +305,18 @@ const macdUp=macdLine>signalLine && macdLine>0;
  document.getElementById("prices").textContent=
   closes.slice(-12).map(v=>v).join("  |  ");
 }
+</script><script>
+const riskCard = document.createElement("div");
+riskCard.className = "card";
+riskCard.innerHTML = `
+<h3>AI Risk Management</h3>
+<div><span>Entry price</span><strong id="entry">--</strong></div>
+<div><span>Stop loss</span><strong id="sl">--</strong></div>
+<div><span>Take profit</span><strong id="tp">--</strong></div>
+<div><span>Risk / Reward</span><strong>1 : 2</strong></div>
+<p id="risknote">Waiting for market data.</p>
+`;
+document.body.insertBefore(riskCard, document.body.lastElementChild);
 </script>
 </body>
 </html>
