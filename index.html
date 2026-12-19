@@ -303,7 +303,8 @@ const macdUp=macdLine>signalLine && macdLine>0;
  document.getElementById("count").textContent=candles.length;
 
  document.getElementById("prices").textContent=
-  closes.slice(-12).map(v=>v).join("  |  ");
+  closes.slice(-12).map(v=>v).join("  |  ");analyseSignal(trendUp ? "Uptrend" : trendDown ? "Downtrend" : "Sideways", rsi, macdUp ? "Bullish" : "Bearish", emaUp ? "Bullish" : "Bearish");
+
 }
 </script><script>
 const riskCard = document.createElement("div");
