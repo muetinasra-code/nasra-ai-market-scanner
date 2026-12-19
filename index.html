@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NASRA AI MARKET SCANNER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#eef4ff;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:20px 5px}
+h1{color:#45e0b2;font-size:25px}
+.sub{color:#9aabc2;font-size:13px}
+.card{background:#111f32;border:1px solid #263b54;border-radius:14px;padding:17px;margin:14px 0}
+label{display:block;color:#aebed1;margin:12px 0 6px}
+select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #354d68;background:#0a1728;color:white;font-size:15px}
+button{background:#087e69;border:0;font-weight:bold;margin-top:17px}
+button:active{opacity:.8}
+.status{color:#ffc56b;font-size:13px}
+.signal{text-align:center;font-size:28px;font-weight:bold;padding:18px}
+.small{font-size:13px;color:#9aabc2;line-height:1.6}
+.metric{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #263b54}
+footer{text-align:center;color:#71849c;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>NASRA AI MARKET SCANNER</h1>
+<div class="sub">Advanced Market Analysis Dashboard</div>
+<p class="status">● SIMULATION MODE — NOT LIVE MARKET DATA</p>
+</header>
+
+<div class="card">
+<h3>Market Settings</h3>
+<label>Select Market</label>
+<select id="market">
+<option>Volatility 10 (1s)</option>
+<option>Volatility 25</option>
+<option>Volatility 50</option>
+<option>Volatility 75</option>
+<option>Volatility 100</option>
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+</select>
+
+<label>Timeframe</label>
+<select id="timeframe">
+<option>1 minute</option>
+<option>5 minutes</option>
+<option>15 minutes</option>
+<option>1 hour</option>
+</select>
+
+<label>Analysis method</label>
+<select id="method">
+<option>Trend + RSI + MACD + EMA</option>
+<option>Full technical analysis</option>
+</select>
+
+<button onclick="analyse()">ANALYSE MARKET</button>
+</div>
+
+<div class="card">
+<h3>Scanner Result</h3>
+<div class="signal" id="signal">WAIT</div>
+<div class="metric"><span>Market</span><strong id="chosen">Not selected</strong></div>
+<div class="metric"><span>Trend</span><strong id="trend">Waiting</strong></div>
+<div class="metric"><span>RSI</span><strong id="rsi">--</strong></div>
+<div class="metric"><span>EMA direction</span><strong id="ema">--</strong></div>
+<div class="metric"><span>MACD direction</span><strong id="macd">--</strong></div>
+<div class="metric"><span>Confidence</span><strong id="confidence">--</strong></div>
+<p class="small" id="reason">Select a market and press Analyse Market.</p>
+</div>
+
+<div class="card">
+<h3>Risk Management</h3>
+<div class="metric"><span>Trading mode</span><strong>Analysis only</strong></div>
+<div class="metric"><span>Automatic trading</span><strong>Disabled</strong></div>
+<div class="metric"><span>Real account</span><strong>Not connected</strong></div>
+<div class="metric"><span>Demo account</span><strong>Not connected</strong></div>
+<p class="small">No trades are placed by this dashboard.</p>
+</div>
+
+<div class="card">
+<h3>Important Notice</h3>
+<p class="small">This first version uses simulated values to test the dashboard. Signals are not live predictions. We will add verified live market data and proper indicator calculations before using it for market decisions.</p>
+</div>
+
+<footer>NASRA AI MARKET SCANNER • Version 1.0</footer>
+
+<script>
+function analyse(){
+document.getElementById("signal").textContent="WAIT";
+document.getElementById("chosen").textContent=
+document.getElementById("market").value;
+document.getElementById("trend").textContent="Not connected";
+document.getElementById("rsi").textContent="--";
+document.getElementById("ema").textContent="--";
+document.getElementById("macd").textContent="--";
+document.getElementById("confidence").textContent="--";
+document.getElementById("reason").textContent=
+"Live market data is not connected yet. No trading signal can be confirmed.";
+}
+</script>
+</body>
+</html>
