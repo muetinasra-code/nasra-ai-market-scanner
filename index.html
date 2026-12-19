@@ -243,9 +243,14 @@ function updateAnalysis(){
  const slow=ema(closes,21);
  const rsi=calculateRSI(closes);
 
- const macdLine=ema(closes,12)-ema(closes,26);
- const signalLine=ema(closes.slice(-35),9);
- const macdUp=macdLine>0 && macdLine>signalLine;
+ const macdValues=[];
+for(let i=25;i<closes.length;i++){
+ const values=closes.slice(0,i+1);
+ macdValues.push(ema(values,12)-ema(values,26));
+}
+const macdLine=macdValues[macdValues.length-1];
+const signalLine=ema(macdValues,9);
+const macdUp=macdLine>signalLine && macdLine>0;
 
  const recent=candles.slice(-20);
  const support=Math.min(...recent.map(c=>c.low));
