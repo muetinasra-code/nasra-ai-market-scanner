@@ -286,7 +286,20 @@ const macdUp=macdLine>signalLine && macdLine>0;
  if(up>=3 && up>down){
   decision="RISE";
   explanation="Several bullish conditions agree. This is an experimental setup, not a guarantee.";
- }else if(down>=3 && down>up){if(decision === pendingSignal){
+ }else if(down>=3 && down>up){
+ 
+
+ 
+ 
+
+
+ 
+
+
+  decision="FALL";
+  explanation="Several bearish conditions agree. This is an experimental setup, not a guarantee.";
+ }
+if(decision === pendingSignal){
  signalCount++;
 }else{
  pendingSignal=decision;
@@ -296,10 +309,6 @@ if(signalCount >= 3){
  stableSignal=pendingSignal;
 }
 decision=stableSignal;
-  decision="FALL";
-  explanation="Several bearish conditions agree. This is an experimental setup, not a guarantee.";
- }
-
  document.getElementById("trend").textContent=
   trendUp?"Uptrend":trendDown?"Downtrend":"Mixed / sideways";
  document.getElementById("rsi").textContent=rsi.toFixed(2);
