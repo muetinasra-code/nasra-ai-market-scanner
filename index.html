@@ -211,10 +211,10 @@ function addTick(epoch,price){
 
 if(last && pendingBacktestEntry !== null){
  if(pendingBacktestSignal==="RISE"){
-  if(price>pendingBacktestEntry) wins++;
+  if(last.close>pendingBacktestEntry) wins++;
   else losses++;
  }else if(pendingBacktestSignal==="FALL"){
-  if(price<pendingBacktestEntry) wins++;
+  if(last.close<pendingBacktestEntry) losses++;
   else losses++;
  }
  updateBacktest();
