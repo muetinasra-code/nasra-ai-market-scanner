@@ -95,6 +95,7 @@ let latestPrice=null;
  let pendingSignal="WAIT";
 let signalCount=0;
 let stableSignal="WAIT";
+ let lastSignalCandleEpoch=null;
 
 function showStatus(message,color="#ffc56b"){
  const el=document.getElementById("connection");
@@ -299,14 +300,20 @@ const macdUp=macdLine>signalLine && macdLine>0;
   decision="FALL";
   explanation="Several bearish conditions agree. This is an experimental setup, not a guarantee.";
  }
-if(decision === pendingSignal){
- signalCount++;
-}else{
- pendingSignal=decision;
- signalCount=1;
-}
-if(signalCount >= 3){
- stableSignal=pendingSignal;
+
+ let signalCandleEpoch=candles[candles.length-1].epoch;
+
+if(signalCandleEpoch !== lastSignalCandleEpoch){
+ if(decision === pendingSignal){
+  signalCount++;
+ }else{
+  pendingSignal=decision;
+  signalCount=1;
+ }
+ lastSignalCandleEpoch=signalCandleEpoch;
+ if(signalCount>=3){
+  stableSignal=pendingSignal;
+ }
 }
 decision=stableSignal;
  document.getElementById("trend").textContent=
