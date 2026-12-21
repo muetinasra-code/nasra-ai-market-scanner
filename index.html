@@ -180,8 +180,11 @@ function connectMarket(){
   
   };
 
+ socket.onerror=()=>{
  showStatus("CONNECTION ERROR - RETRY","#ff7777");
-setTimeout(()=>connectMarket(),3000); 
+ setTimeout(()=>connectMarket(),3000);
+};
+
   socket.onclose=()=>{
    showStatus("DISCONNECTED - RECONNECT","#ffc56b");
    setTimeout(()=>connectMarket(),3000);
