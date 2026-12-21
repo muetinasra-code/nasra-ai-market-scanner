@@ -92,6 +92,9 @@ let candles=[];
 let currentSymbol="";
 let currentFrame=60;
 let latestPrice=null;
+ let pendingSignal="WAIT";
+let signalCount=0;
+let stableSignal="WAIT";
 
 function showStatus(message,color="#ffc56b"){
  const el=document.getElementById("connection");
@@ -283,7 +286,16 @@ const macdUp=macdLine>signalLine && macdLine>0;
  if(up>=3 && up>down){
   decision="RISE";
   explanation="Several bullish conditions agree. This is an experimental setup, not a guarantee.";
- }else if(down>=3 && down>up){
+ }else if(down>=3 && down>up){if(decision === pendingSignal){
+ signalCount++;
+}else{
+ pendingSignal=decision;
+ signalCount=1;
+}
+if(signalCount >= 3){
+ stableSignal=pendingSignal;
+}
+decision=stableSignal;
   decision="FALL";
   explanation="Several bearish conditions agree. This is an experimental setup, not a guarantee.";
  }
