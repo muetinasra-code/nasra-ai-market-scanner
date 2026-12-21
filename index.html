@@ -470,13 +470,18 @@ let wins = Number(localStorage.getItem("nasraWins") || 0);
 let losses = Number(localStorage.getItem("nasraLosses") || 0);
 
 function updateBacktest() {
-const total = wins + losses;
-document.getElementById("btTotal").textContent = total;
-document.getElementById("btWins").textContent = wins;
-document.getElementById("btLosses").textContent = losses;
-document.getElementById("btRate").textContent =
-total ? (wins / total * 100).toFixed(1) + "%" : "0%";
+ const total = wins + losses;
+
+ localStorage.setItem("nasraWins", wins);
+ localStorage.setItem("nasraLosses", losses);
+
+ document.getElementById("btTotal").textContent = total;
+ document.getElementById("btWins").textContent = wins;
+ document.getElementById("btLosses").textContent = losses;
+ document.getElementById("btRate").textContent =
+  total ? (wins / total * 100).toFixed(1) + "%" : "0%";
 }
+updateBacktest();
 
 document.getElementById("btWin").onclick = () => {
 wins++;
