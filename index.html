@@ -245,15 +245,27 @@ function ema(values,period){
 
 function calculateRSI(values){
  if(values.length<15)return null;
+
  let gains=0,losses=0;
+
  for(let i=values.length-14;i<values.length;i++){
   const change=values[i]-values[i-1];
+
   if(change>0)gains+=change;
   else losses-=change;
  }
- if(losses===0)return 100;
- return 100-(100/(1+gains/14/(losses/14)));
+
+ const avgGain=gains/14;
+ const avgLoss=losses/14;
+
+ if(avgGain===0 && avgLoss===0)return 50;
+ if(avgLoss===0)return 100;
+ if(avgGain===0)return 0;
+
+ const rs=avgGain/avgLoss;
+ return 100-(100/(1+rs));
 }
+ 
 
 function resetAnalysis(){
   pendingSignal="WAIT";
