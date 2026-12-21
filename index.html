@@ -379,13 +379,16 @@ riskCard.innerHTML = `
 <p id="risknote">Waiting for market data.</p>
 `;
 document.body.insertBefore(riskCard, document.body.lastElementChild);
- function updateRiskManagement(decision,entry,support,resistance){
+ let lastRiskDecision="WAIT";
+
+function updateRiskManagement(decision,entry,support,resistance){
  const entryEl=document.getElementById("entry");
  const slEl=document.getElementById("sl");
  const tpEl=document.getElementById("tp");
  const note=document.getElementById("risknote");
 
  if(decision==="WAIT"){
+  lastRiskDecision="WAIT";
   entryEl.textContent="--";
   slEl.textContent="--";
   tpEl.textContent="--";
@@ -393,28 +396,21 @@ document.body.insertBefore(riskCard, document.body.lastElementChild);
   return;
  }
 
- const risk=decision==="RISE"
-  ? entry-support
-  : resistance-entry;
+ if(decision===lastRiskDecision)return;
 
- if(!Number.isFinite(risk)||risk<=0){
-  note.textContent="Waiting for valid risk levels.";
-  return;
- }
+ const risk=decision==="RISE"?entry-support:resistance-entry;
+ if(!Number.isFinite(risk)||risk<=0)return;
 
  const stop=decision==="RISE"?support:resistance;
- const target=decision==="RISE"
-  ? entry+risk*2
-  : entry-risk*2;
-
- const digits=Math.min(8,Math.max(2,
-  (String(entry).split(".")[1]||"").length));
+ const target=decision==="RISE"?entry+risk*2:entry-risk*2;
+ const digits=Math.min(8,Math.max(2,(String(entry).split(".")[1]||"").length));
 
  entryEl.textContent=entry.toFixed(digits);
  slEl.textContent=stop.toFixed(digits);
  tpEl.textContent=target.toFixed(digits);
  note.textContent=decision+" setup · Analysis only.";
- }
+ lastRiskDecision=decision;
+}
 </script><script>
 const signalBox = document.createElement("div");
 signalBox.className = "card";
