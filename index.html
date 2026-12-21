@@ -185,7 +185,7 @@ function connectMarket(){
 
   socket.onclose=()=>{
    showStatus("DISCONNECTED - RECONNECT","#ffc56b");
-  };
+  };setTimeout(()=>connectMarket(),3000);
 
  }catch(error){
   showStatus("CONNECTION FAILED","#ff7777");
