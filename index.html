@@ -95,7 +95,8 @@ let latestPrice=null;
  let pendingSignal="WAIT";
 let signalCount=0;
 let stableSignal="WAIT";
- let lastSignalCandleEpoch=null;
+ let lastSignalCandleEpoch=null;let pendingBacktestSignal="WAIT";
+let pendingBacktestEntry=null;
 
 function showStatus(message,color="#ffc56b"){
  const el=document.getElementById("connection");
@@ -196,6 +197,28 @@ function addTick(epoch,price){
  let last=candles[candles.length-1];
 
  if(!last || last.epoch!==bucket){
+ if(pendingBacktestSignal==="RISE" && price>pendingBacktestEntry){
+  
+ 
+  
+ 
+  
+ 
+ 
+
+
+if(last && pendingBacktestEntry !== null){
+ if(pendingBacktestSignal==="RISE"){
+  if(price>pendingBacktestEntry) wins++;
+  else losses++;
+ }else if(pendingBacktestSignal==="FALL"){
+  if(price<pendingBacktestEntry) wins++;
+  else losses++;
+ }
+ updateBacktest();
+}
+pendingBacktestSignal=stableSignal;
+pendingBacktestEntry=(stableSignal==="WAIT") ? null : price;
   candles.push({
    epoch:bucket,open:price,high:price,low:price,close:price
   });
