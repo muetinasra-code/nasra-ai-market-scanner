@@ -336,29 +336,7 @@ document.getElementById("aiConfidence").textContent =
 "Indicator agreement: " + Math.round(score) + "%";
 document.getElementById("aiReason").textContent = explanation;
 }
-let score = 0;
-let reasons = [];
 
-if(trend === "Uptrend") {score++; reasons.push("Uptrend");}
-if(trend === "Downtrend") {score--; reasons.push("Downtrend");}
-if(macd === "Bullish") {score++; reasons.push("Bullish MACD");}
-if(macd === "Bearish") {score--; reasons.push("Bearish MACD");}
-if(ema === "Bullish") {score++; reasons.push("Bullish EMA");}
-if(ema === "Bearish") {score--; reasons.push("Bearish EMA");}
-
-let signal = "WAIT";
-if(score >= 3 && rsi > 35 && rsi < 70) signal = "RISE";
-if(score <= -3 && rsi > 30 && rsi < 65) signal = "FALL";
-
-document.getElementById("aiSignal").textContent = "Signal: " + signal;
-document.getElementById("aiConfidence").textContent =
-"Indicator agreement: " + Math.round(Math.abs(score)/3*100) + "%";
-document.getElementById("aiReason").textContent =
-signal === "WAIT" ? "No confirmed entry. " + reasons.join(", ") :
-"Conditions aligned: " + reasons.join(", ");
-}
-</script>
- <script>
 const backtest = document.createElement("div");
 backtest.className = "card";
 backtest.innerHTML = `
