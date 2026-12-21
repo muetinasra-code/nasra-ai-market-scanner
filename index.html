@@ -214,7 +214,7 @@ if(last && pendingBacktestEntry !== null){
   if(last.close>pendingBacktestEntry) wins++;
   else losses++;
  }else if(pendingBacktestSignal==="FALL"){
-  if(last.close<pendingBacktestEntry) losses++;
+  if(last.close<pendingBacktestEntry) wins++;
   else losses++;
  }
  updateBacktest();
