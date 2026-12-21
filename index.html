@@ -346,7 +346,16 @@ if(signalCandleEpoch !== lastSignalCandleEpoch){
   stableSignal=pendingSignal;
  }
 }
+const rawDecision=decision;
 decision=stableSignal;
+
+if(decision==="WAIT"){
+ if(rawDecision==="WAIT"){
+  explanation="Not enough indicators agree. Waiting for a clearer setup.";
+ }else{
+  explanation=rawDecision+" conditions detected. Waiting for 3 candle confirmations ("+signalCount+"/3).";
+ }
+}
  updateRiskManagement(decision,last,support,resistance);
  document.getElementById("trend").textContent=
   trendUp?"Uptrend":trendDown?"Downtrend":"Mixed / sideways";
