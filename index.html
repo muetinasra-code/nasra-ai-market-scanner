@@ -256,6 +256,12 @@ function calculateRSI(values){
 }
 
 function resetAnalysis(){
+  pendingSignal="WAIT";
+ signalCount=0;
+ stableSignal="WAIT";
+ lastSignalCandleEpoch=null;
+ pendingBacktestSignal="WAIT";
+ pendingBacktestEntry=null;
  ["trend","rsi","ema","macd","support","resistance","score"]
  .forEach(id=>document.getElementById(id).textContent="--");
  document.getElementById("signal").textContent="WAIT";
