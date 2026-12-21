@@ -466,8 +466,8 @@ backtest.innerHTML = `
 `;
 document.body.insertBefore(backtest, document.body.lastElementChild);
 
-let wins = 0;
-let losses = 0;
+let wins = Number(localStorage.getItem("nasraWins") || 0);
+let losses = Number(localStorage.getItem("nasraLosses") || 0);
 
 function updateBacktest() {
 const total = wins + losses;
