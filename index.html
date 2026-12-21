@@ -177,12 +177,11 @@ function connectMarket(){
     addTick(Number(tick.epoch),latestPrice);
     showStatus("LIVE - STREAMING","#45e0b2");
    }
+  
   };
 
-  socket.onerror=()=>{
-   showStatussetTimeout(()=>connectMarket(),3000);("CONNECTION ERROR - RETRY","#ff7777");
-  };
-
+ showStatus("CONNECTION ERROR - RETRY","#ff7777");
+setTimeout(()=>connectMarket(),3000); 
   socket.onclose=()=>{
    showStatus("DISCONNECTED - RECONNECT","#ffc56b");
    setTimeout(()=>connectMarket(),3000);
