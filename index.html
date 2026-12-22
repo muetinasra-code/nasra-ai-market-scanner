@@ -38,7 +38,7 @@ main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between
 <script>
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id),APP_ID=1089;
+const $=id=>document.getElementById(id),APP_ID='35gUK178fUcXVpjF5pljD';
 let ws=null,retryTimer=null,manualClose=false,candles=[],lastProcessedEpoch=null,signalRun=0,stableSignal='WAIT',pending=null,stats={wins:0,losses:0},activity=[];
 const key=()=> 'nasra-backtest-v3-'+$('market').value+'-'+$('timeframe').value;
 function log(msg){activity.unshift('['+new Date().toLocaleTimeString()+'] '+msg);activity=activity.slice(0,35);$('activity').textContent=activity.join('\n')}
