@@ -78,7 +78,7 @@ function connect(){
  if(ws){try{ws.onclose=null;ws.close()}catch{}}
  candles=[];lastProcessedEpoch=null;signalRun=0;stableSignal='WAIT';pending=null;
  $('candles').textContent='0';$('decision').textContent='WAIT';$('decision').className='decision WAIT';$('reason').textContent='Loading candle history…';$('agreement').textContent='0/4';$('confirm').textContent='Confirmation: 0/2';setStatus('CONNECTING…');
- try{ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+APP_ID)}catch(e){setStatus('CONNECTION ERROR');scheduleReconnect();return}
+ try{ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public')}catch(e){setStatus('CONNECTION ERROR');scheduleReconnect();return}
  ws.onopen=()=>{setStatus('CONNECTED · LOADING',true);log('Connected. Requesting candle history.');ws.send(JSON.stringify({ticks_history:$('market').value,adjust_start_time:1,count:200,end:'latest',granularity:Number($('timeframe').value),style:'candles',subscribe:1}))};
  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}
  if(d.error){log('API error: '+d.error.message);setStatus('API ERROR');return}
