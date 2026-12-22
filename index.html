@@ -39,8 +39,8 @@ main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),APP_ID='35gUK178fUcXVpjF5pljD';
-let ws=null,retryTimer=null,manualClose=false,candles=[],lastProcessedEpoch=null,signalRun=0,stableSignal='WAIT',pending=null,stats={wins:0,losses:0},activity=[];
-const key=()=> 'nasra-backtest-v3-'+$('market').value+'-'+$('timeframe').value;
+let ws=null,retryTimer=null,manualClose=false,candles=[],lastProcessedEpoch=null,signalRun=0,stableSignal='WAIT',lastBacktestDirection='WAIT',pending=null,stats={wins:0,losses:0},activity=[];
+const key=()=> 'nasra-backtest-v4-'+$('market').value+'-'+$('timeframe').value;
 function log(msg){activity.unshift('['+new Date().toLocaleTimeString()+'] '+msg);activity=activity.slice(0,35);$('activity').textContent=activity.join('\n')}
 function setStatus(s,live=false){$('connection').textContent=s;$('connection').className='status'+(live?' live':'')}
 function fmt(v){return Number.isFinite(v)?v.toFixed(4):'—'}
@@ -66,7 +66,7 @@ function processClosedCandle(){
  const a=analyse();if(!a)return;
  if(a.direction==='WAIT'){signalRun=0;stableSignal='WAIT'}else if(a.direction===stableSignal)signalRun++;else{stableSignal=a.direction;signalRun=1}
  const confirmed=signalRun>=2?a.direction:'WAIT';
- if(confirmed!=='WAIT')pending={direction:confirmed,entry:closed.close,epoch:closed.epoch};
+ if(confirmed==='WAIT'){lastBacktestDirection='WAIT'}else if(lastBacktestDirection!==confirmed&&!pending){pending={direction:confirmed,entry:closed.close,epoch:closed.epoch};lastBacktestDirection=confirmed;log('Backtest entry opened · '+confirmed)}
  $('decision').textContent=confirmed;$('decision').className='decision '+confirmed;$('agreement').textContent=a.agreement+'/4';$('confirm').textContent='Confirmation: '+Math.min(signalRun,2)+'/2';
  $('reason').textContent=confirmed==='WAIT'?(a.direction==='WAIT'?'Indicators are mixed. Waiting.':'Signal needs another completed candle.'):(confirmed+' confirmed by completed candles; '+a.agreement+'/4 indicators agree.');
  $('rsi').textContent=fmt(a.rv);$('ema').textContent=fmt(a.e9)+' / '+fmt(a.e21);$('macd').textContent=fmt(a.hist);$('trend').textContent=a.trend;$('price').textContent=fmt(a.last.close);$('support').textContent=fmt(a.support);$('resistance').textContent=fmt(a.resistance);log('Closed candle · '+confirmed+' · '+a.agreement+'/4 agreement');
@@ -76,7 +76,7 @@ function scheduleReconnect(){if(retryTimer||manualClose)return;retryTimer=setTim
 function connect(){
  manualClose=false;if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
  if(ws){try{ws.onclose=null;ws.close()}catch{}}
- candles=[];lastProcessedEpoch=null;signalRun=0;stableSignal='WAIT';pending=null;
+ candles=[];lastProcessedEpoch=null;signalRun=0;stableSignal='WAIT';lastBacktestDirection='WAIT';pending=null;
  $('candles').textContent='0';$('decision').textContent='WAIT';$('decision').className='decision WAIT';$('reason').textContent='Loading candle history…';$('agreement').textContent='0/4';$('confirm').textContent='Confirmation: 0/2';setStatus('CONNECTING…');
  try{ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public')}catch(e){setStatus('CONNECTION ERROR');scheduleReconnect();return}
  ws.onopen=()=>{setStatus('CONNECTED · LOADING',true);log('Connected. Requesting candle history.');ws.send(JSON.stringify({ticks_history:$('market').value,adjust_start_time:1,count:200,end:'latest',granularity:Number($('timeframe').value),style:'candles',subscribe:1}))};
