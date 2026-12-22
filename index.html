@@ -1,506 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
 <title>NASRA AI MARKET SCANNER</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:#07111f;color:#eef4ff;font-family:Arial}
-header{text-align:center;padding:15px}
-h1{color:#45e0b2;font-size:23px}
-.card{background:#111f32;border:1px solid #29405b;border-radius:14px;padding:16px;margin:14px 0}
-label{display:block;color:#aebed1;margin:12px 0 6px}
-select,button{width:100%;padding:13px;border-radius:9px;background:#091728;color:white;border:1px solid #405671;font-size:15px}
-button{background:#087e69;border:0;font-weight:bold;margin-top:14px}
-.status{font-size:13px;color:#ffc56b}
-.metric{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #29405b}
-.small{font-size:13px;color:#aebed1;line-height:1.6}
-.signal{text-align:center;font-size:29px;font-weight:bold;padding:18px}
-.green{color:#45e0b2}.red{color:#ff7777}.yellow{color:#ffc56b}
-#prices{max-height:180px;overflow:auto;font-size:13px}
-footer{text-align:center;color:#71849c;font-size:12px;padding:20px}
+:root{color-scheme:dark;--bg:#071426;--panel:#10223a;--line:#243b58;--text:#edf4ff;--muted:#9db0c9;--green:#24d18b;--red:#ff6577;--gold:#f5c45e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#132b49 0,#071426 48%);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;padding:22px 14px 40px}
+main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.brand{font-size:19px;font-weight:850;letter-spacing:.07em}.sub{color:var(--muted);font-size:12px}.status{border:1px solid var(--line);background:#0b1b30;border-radius:99px;padding:7px 12px;color:var(--gold);font-size:12px;font-weight:750}.status.live{color:var(--green)}
+.panel{background:linear-gradient(145deg,rgba(17,37,62,.97),rgba(10,27,47,.97));border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0002}
+.controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}select,button{width:100%;background:#08182b;color:var(--text);border:1px solid #35506f;border-radius:10px;padding:11px;font:inherit}button{cursor:pointer;font-weight:750}button.primary{background:#1764a7;border-color:#2d8bd7}
+.signal{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}.signal small{color:var(--muted);display:block}.decision{font-size:36px;font-weight:900;letter-spacing:.04em}.decision.RISE{color:var(--green)}.decision.FALL{color:var(--red)}.decision.WAIT{color:var(--gold)}.confidence{font-size:13px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;min-width:105px}.pill strong{font-size:20px;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#08182b;border:1px solid var(--line);border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:17px}
+.section-title{font-size:14px;font-weight:800;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#08182b;border:1px solid var(--line);padding:13px;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:22px}
+.bar{height:8px;background:#263c56;border-radius:10px;overflow:hidden;margin-top:9px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1689d5,#24d18b);transition:width .2s}
+.note{color:var(--muted);font-size:12px}.log{max-height:180px;overflow:auto;font:12px/1.6 ui-monospace,monospace;color:#b9cbe0;white-space:pre-wrap}.warning{color:var(--gold)}
+@media(max-width:620px){body{padding:14px 10px 30px}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}.grid{grid-template-columns:repeat(2,1fr)}.decision{font-size:30px}.panel{padding:14px}}
 </style>
 </head>
 <body>
-<header>
-<h1>NASRA AI MARKET SCANNER</h1>
-<p class="small">LIVE MARKET ANALYSIS</p>
-<p id="connection" class="status">● NOT CONNECTED</p>
-</header>
-
-<div class="card">
-<h3>Market settings</h3>
-<label>Choose market</label>
-<select id="market">
-<option value="1HZ10V">Volatility 10 (1s)</option>
-<option value="1HZ25V">Volatility 25 (1s)</option>
-<option value="1HZ50V">Volatility 50 (1s)</option>
-<option value="1HZ75V">Volatility 75 (1s)</option>
-<option value="1HZ100V">Volatility 100 (1s)</option>
-<option value="frxEURUSD">EUR/USD</option>
-<option value="frxGBPUSD">GBP/USD</option>
-</select>
-<label>Timeframe</label>
-<select id="timeframe">
-<option value="60">1 minute</option>
-<option value="300">5 minutes</option>
-<option value="900">15 minutes</option>
-<option value="3600">1 hour</option>
-</select>
-<button onclick="connectMarket()">CONNECT / REFRESH MARKET</button>
-</div>
-
-<div class="card">
-<h3>Live price</h3>
-<div class="metric"><span>Current price</span><strong id="price">--</strong></div>
-<div class="metric"><span>Last update</span><strong id="updated">--</strong></div>
-<div class="metric"><span>Candles received</span><strong id="count">0</strong></div>
-</div>
-
-<div class="card">
-<h3>Technical analysis</h3>
-<div class="metric"><span>Trend structure</span><strong id="trend">Waiting</strong></div>
-<div class="metric"><span>RSI (14)</span><strong id="rsi">--</strong></div>
-<div class="metric"><span>EMA (9 / 21)</span><strong id="ema">--</strong></div>
-<div class="metric"><span>MACD</span><strong id="macd">--</strong></div>
-<div class="metric"><span>Support estimate</span><strong id="support">--</strong></div>
-<div class="metric"><span>Resistance estimate</span><strong id="resistance">--</strong></div>
-</div>
-
-<div class="card">
-<h3>Scanner decision</h3>
-<div id="signal" class="signal yellow">WAIT</div>
-<div class="metric"><span>Setup score</span><strong id="score">--</strong></div>
-<p class="small" id="reason">Connect to a market to begin analysis.</p>
-</div>
-
-<div class="card">
-<h3>Recent candle closes</h3>
-<div id="prices">Waiting for market data...</div>
-</div>
-
-<div class="card">
-<h3>Safety</h3>
-<p class="small">Public market data only. No account login, deposits, withdrawals or trading orders. This scanner is experimental and does not guarantee profitable signals. Verify results before making any trading decision.</p>
-</div>
-<footer>NASRA AI MARKET SCANNER • LIVE DATA TEST</footer>
-
+<main>
+<header class="top"><div><div class="brand">NASRA AI MARKET SCANNER</div><div class="sub">Live market analysis · Completed-candle signals · Analysis only</div></div><div id="connection" class="status">CONNECTING…</div></header>
+<section class="panel controls">
+<div><label for="market">MARKET</label><select id="market"><option value="R_10">Volatility 10 Index</option><option value="1HZ10V">Volatility 10 (1s) Index</option><option value="R_25">Volatility 25 Index</option><option value="1HZ25V">Volatility 25 (1s) Index</option><option value="R_50">Volatility 50 Index</option><option value="1HZ50V">Volatility 50 (1s) Index</option><option value="R_75">Volatility 75 Index</option><option value="1HZ75V">Volatility 75 (1s) Index</option><option value="R_100">Volatility 100 Index</option><option value="1HZ100V">Volatility 100 (1s) Index</option></select></div>
+<div><label for="timeframe">CANDLE TIMEFRAME</label><select id="timeframe"><option value="60">1 minute</option><option value="300">5 minutes</option><option value="900">15 minutes</option></select></div><button id="reconnect" class="primary">Reconnect</button>
+</section>
+<section class="panel signal"><div><small>SCANNER DECISION</small><div id="decision" class="decision WAIT">WAIT</div><div id="reason" class="confidence">Waiting for completed market candles…</div></div><div class="pill"><small>AGREEMENT</small><strong id="agreement">0/4</strong><small id="confirm">Confirmation: 0/2</small></div></section>
+<section class="panel"><h2 class="section-title">LIVE INDICATORS</h2><div class="grid">
+<div class="metric"><span>RSI (14)</span><strong id="rsi">—</strong></div><div class="metric"><span>EMA (9 / 21)</span><strong id="ema">—</strong></div><div class="metric"><span>MACD HISTOGRAM</span><strong id="macd">—</strong></div><div class="metric"><span>MARKET TREND</span><strong id="trend">—</strong></div>
+<div class="metric"><span>LAST CLOSED PRICE</span><strong id="price">—</strong></div><div class="metric"><span>SUPPORT</span><strong id="support">—</strong></div><div class="metric"><span>RESISTANCE</span><strong id="resistance">—</strong></div><div class="metric"><span>CANDLES LOADED</span><strong id="candles">0</strong></div>
+</div></section>
+<section class="panel"><h2 class="section-title">BACKTESTING · ONE-CANDLE OUTCOME</h2><div class="stats"><div class="stat"><span>WINS</span><strong id="wins">0</strong></div><div class="stat"><span>LOSSES</span><strong id="losses">0</strong></div><div class="stat"><span>WIN RATE</span><strong id="rate">0%</strong></div></div><div class="bar"><i id="winbar"></i></div><p class="note" id="backtestNote">Outcomes are recorded after the next full candle closes. Historical simulation is not a promise of future results.</p><button id="reset">Reset backtest stats</button></section>
+<section class="panel"><h2 class="section-title">SCANNER ACTIVITY</h2><div id="activity" class="log">Starting market feed…</div></section>
+<p class="note warning">Analysis only. This website does not place trades or connect to your trading account. Signals are not guaranteed. Test on a demo account first.</p>
+</main>
 <script>
-let socket=null;
-let candles=[];
-let currentSymbol="";
-let currentFrame=60;
-let latestPrice=null;
- let pendingSignal="WAIT";
-let signalCount=0;
-let stableSignal="WAIT";
- let lastSignalCandleEpoch=null;let pendingBacktestSignal="WAIT";
-let pendingBacktestEntry=null;
-
-function showStatus(message,color="#ffc56b"){
- const el=document.getElementById("connection");
- el.textContent="● "+message;
- el.style.color=color;
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),APP_ID=1089;
+let ws=null,retryTimer=null,manualClose=false,candles=[],lastProcessedEpoch=null,signalRun=0,stableSignal='WAIT',pending=null,stats={wins:0,losses:0},activity=[];
+const key=()=> 'nasra-backtest-v3-'+$('market').value+'-'+$('timeframe').value;
+function log(msg){activity.unshift('['+new Date().toLocaleTimeString()+'] '+msg);activity=activity.slice(0,35);$('activity').textContent=activity.join('\n')}
+function setStatus(s,live=false){$('connection').textContent=s;$('connection').className='status'+(live?' live':'')}
+function fmt(v){return Number.isFinite(v)?v.toFixed(4):'—'}
+function loadStats(){try{stats=JSON.parse(localStorage.getItem(key()))||{wins:0,losses:0}}catch{stats={wins:0,losses:0}}renderStats()}
+function saveStats(){try{localStorage.setItem(key(),JSON.stringify(stats))}catch{}renderStats()}
+function renderStats(){const n=stats.wins+stats.losses,rate=n?stats.wins/n*100:0;$('wins').textContent=stats.wins;$('losses').textContent=stats.losses;$('rate').textContent=rate.toFixed(1)+'%';$('winbar').style.width=rate+'%';$('backtestNote').textContent=n+' completed outcomes for this market and timeframe. Each outcome measures the next full candle.'}
+function ema(a,p){if(a.length<p)return null;const k=2/(p+1);let v=a.slice(0,p).reduce((x,y)=>x+y,0)/p;for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,p=14){if(a.length<=p)return null;let g=0,l=0;for(let i=1;i<=p;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=p;l/=p;for(let i=p+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}return l===0?100:100-100/(1+g/l)}
+function analyse(){
+ const closed=candles.slice(0,-1);if(closed.length<30)return null;
+ const cl=closed.map(x=>x.close),last=closed[closed.length-1],e9=ema(cl,9),e21=ema(cl,21),rv=rsi(cl);
+ const macdSeries=[];for(let i=25;i<cl.length;i++){const fast=ema(cl.slice(0,i+1),12),slow=ema(cl.slice(0,i+1),26);if(fast!==null&&slow!==null)macdSeries.push(fast-slow)}
+ const mac=macdSeries.length?macdSeries[macdSeries.length-1]:null,sig=ema(macdSeries,9),hist=mac!==null&&sig!==null?mac-sig:null;
+ const votesUp=[e9!==null&&e21!==null&&e9>e21,rv!==null&&rv>52&&rv<70,hist!==null&&hist>0,last.close>last.open];
+ const votesDown=[e9!==null&&e21!==null&&e9<e21,rv!==null&&rv<48&&rv>30,hist!==null&&hist<0,last.close<last.open];
+ const up=votesUp.filter(Boolean).length,down=votesDown.filter(Boolean).length;
+ return {direction:up>=3?'RISE':down>=3?'FALL':'WAIT',agreement:Math.max(up,down),e9,e21,rv,hist,last,trend:e9>e21?'BULLISH':e9<e21?'BEARISH':'SIDEWAYS',support:Math.min(...closed.slice(-20).map(x=>x.low)),resistance:Math.max(...closed.slice(-20).map(x=>x.high))};
 }
-
-function send(data){
- if(socket && socket.readyState===WebSocket.OPEN){
-  socket.send(JSON.stringify(data));
- }
+function processClosedCandle(){
+ if(candles.length<31)return;
+ const closed=candles[candles.length-2];if(lastProcessedEpoch===closed.epoch)return;lastProcessedEpoch=closed.epoch;
+ if(pending){const won=pending.direction==='RISE'?closed.close>pending.entry:closed.close<pending.entry;if(won)stats.wins++;else stats.losses++;log('Backtest '+(won?'WIN':'LOSS')+' · '+pending.direction);saveStats();pending=null}
+ const a=analyse();if(!a)return;
+ if(a.direction==='WAIT'){signalRun=0;stableSignal='WAIT'}else if(a.direction===stableSignal)signalRun++;else{stableSignal=a.direction;signalRun=1}
+ const confirmed=signalRun>=2?a.direction:'WAIT';
+ if(confirmed!=='WAIT')pending={direction:confirmed,entry:closed.close,epoch:closed.epoch};
+ $('decision').textContent=confirmed;$('decision').className='decision '+confirmed;$('agreement').textContent=a.agreement+'/4';$('confirm').textContent='Confirmation: '+Math.min(signalRun,2)+'/2';
+ $('reason').textContent=confirmed==='WAIT'?(a.direction==='WAIT'?'Indicators are mixed. Waiting.':'Signal needs another completed candle.'):(confirmed+' confirmed by completed candles; '+a.agreement+'/4 indicators agree.');
+ $('rsi').textContent=fmt(a.rv);$('ema').textContent=fmt(a.e9)+' / '+fmt(a.e21);$('macd').textContent=fmt(a.hist);$('trend').textContent=a.trend;$('price').textContent=fmt(a.last.close);$('support').textContent=fmt(a.support);$('resistance').textContent=fmt(a.resistance);log('Closed candle · '+confirmed+' · '+a.agreement+'/4 agreement');
 }
-
-function connectMarket(){
- if(socket){
-  socket.onclose=null;
-  socket.close();
- }
- candles=[];
- latestPrice=null;
- currentSymbol=document.getElementById("market").value;
- currentFrame=Number(document.getElementById("timeframe").value);
- document.getElementById("price").textContent="--";
- document.getElementById("updated").textContent="--";
- document.getElementById("count").textContent="0";
- document.getElementById("prices").textContent="Loading candles...";
- resetAnalysis();
- showStatus("CONNECTING...");
-
- try{
-  socket=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
-
-  socket.onopen=()=>{
-   showStatus("CONNECTED - LOADING DATA","#45e0b2");
-   send({
-    ticks_history:currentSymbol,
-    count:100,
-    end:"latest",
-    style:"candles",
-    granularity:currentFrame,
-    req_id:1
-   });
-   send({
-    ticks:currentSymbol,
-    subscribe:1,
-    req_id:2
-   });
-  };
-
-  socket.onmessage=(event)=>{
-   const data=JSON.parse(event.data);
-
-   if(data.error){
-    showStatus("API ERROR: "+data.error.message,"#ff7777");
-    return;
-   }
-
-   if(data.msg_type==="candles" && data.candles){
-    candles=data.candles.map(c=>({
-     epoch:Number(c.epoch),
-     open:Number(c.open),
-     high:Number(c.high),
-     low:Number(c.low),
-     close:Number(c.close)
-    }));
-    candles.sort((a,b)=>a.epoch-b.epoch);
-    updateAnalysis();
-    showStatus("LIVE DATA RECEIVED","#45e0b2");
-   }
-
-   if(data.msg_type==="tick" && data.tick){
-    const tick=data.tick;
-    latestPrice=Number(tick.quote);
-    document.getElementById("price").textContent=latestPrice;
-    document.getElementById("updated").textContent=
-     new Date(Number(tick.epoch)*1000).toLocaleTimeString();
-
-    addTick(Number(tick.epoch),latestPrice);
-    showStatus("LIVE - STREAMING","#45e0b2");
-   }
-  
-  };
-
- socket.onerror=()=>{
- showStatus("CONNECTION ERROR - RETRY","#ff7777");
- setTimeout(()=>connectMarket(),3000);
-};
-
-  socket.onclose=()=>{
-   showStatus("DISCONNECTED - RECONNECT","#ffc56b");
-   setTimeout(()=>connectMarket(),3000);
-  };
- }catch(error){
-  showStatus("CONNECTION FAILED","#ff7777");
- }
+function normalize(c){return {epoch:Number(c.epoch),open:Number(c.open),high:Number(c.high),low:Number(c.low),close:Number(c.close)}}
+function scheduleReconnect(){if(retryTimer||manualClose)return;retryTimer=setTimeout(()=>{retryTimer=null;connect()},5000)}
+function connect(){
+ manualClose=false;if(retryTimer){clearTimeout(retryTimer);retryTimer=null}
+ if(ws){try{ws.onclose=null;ws.close()}catch{}}
+ candles=[];lastProcessedEpoch=null;signalRun=0;stableSignal='WAIT';pending=null;
+ $('candles').textContent='0';$('decision').textContent='WAIT';$('decision').className='decision WAIT';$('reason').textContent='Loading candle history…';$('agreement').textContent='0/4';$('confirm').textContent='Confirmation: 0/2';setStatus('CONNECTING…');
+ try{ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+APP_ID)}catch(e){setStatus('CONNECTION ERROR');scheduleReconnect();return}
+ ws.onopen=()=>{setStatus('CONNECTED · LOADING',true);log('Connected. Requesting candle history.');ws.send(JSON.stringify({ticks_history:$('market').value,adjust_start_time:1,count:200,end:'latest',granularity:Number($('timeframe').value),style:'candles',subscribe:1}))};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}
+ if(d.error){log('API error: '+d.error.message);setStatus('API ERROR');return}
+ if(d.candles){candles=d.candles.map(normalize).sort((a,b)=>a.epoch-b.epoch);$('candles').textContent=candles.length;setStatus('LIVE STREAMING',true);log('Loaded '+candles.length+' candles.');processClosedCandle()}
+ if(d.ohlc){const x=normalize(d.ohlc),i=candles.findIndex(c=>c.epoch===x.epoch);if(i>=0)candles[i]=x;else candles.push(x);candles.sort((a,b)=>a.epoch-b.epoch);if(candles.length>250)candles=candles.slice(-250);$('candles').textContent=candles.length;setStatus('LIVE STREAMING',true);processClosedCandle()}
+ };
+ ws.onerror=()=>{setStatus('CONNECTION ISSUE');log('Connection issue; waiting for reconnect.')};
+ ws.onclose=()=>{if(!manualClose){setStatus('DISCONNECTED');scheduleReconnect()}};
 }
-
-function addTick(epoch,price){
- const bucket=Math.floor(epoch/currentFrame)*currentFrame;
- let last=candles[candles.length-1];
-
- if(!last || last.epoch!==bucket){
- 
-  
- 
-  
- 
-  
- 
- 
-
-
-if(last && pendingBacktestEntry !== null){
- if(pendingBacktestSignal==="RISE"){
-  if(last.close>pendingBacktestEntry) wins++;
-  else losses++;
- }else if(pendingBacktestSignal==="FALL"){
-  if(last.close<pendingBacktestEntry) wins++;
-  else losses++;
- }
- updateBacktest();
-}
-pendingBacktestSignal=stableSignal;
-pendingBacktestEntry=(stableSignal==="WAIT") ? null : price;
-  candles.push({
-   epoch:bucket,open:price,high:price,low:price,close:price
-  });
- }else{
-  last.close=price;
-  last.high=Math.max(last.high,price);
-  last.low=Math.min(last.low,price);
- }
- if(candles.length>150) candles.shift();
- updateAnalysis();
-}
-
-function ema(values,period){
- if(values.length<period)return null;
- const k=2/(period+1);
- let result=values[0];
- for(let i=1;i<values.length;i++){
-  result=values[i]*k+result*(1-k);
- }
- return result;
-}
-
-function calculateRSI(values){
- if(values.length<15)return null;
-
- let gains=0,losses=0;
-
- for(let i=values.length-14;i<values.length;i++){
-  const change=values[i]-values[i-1];
-
-  if(change>0)gains+=change;
-  else losses-=change;
- }
-
- const avgGain=gains/14;
- const avgLoss=losses/14;
-
- if(avgGain===0 && avgLoss===0)return 50;
- if(avgLoss===0)return 100;
- if(avgGain===0)return 0;
-
- const rs=avgGain/avgLoss;
- return 100-(100/(1+rs));
-}
- 
-
-function resetAnalysis(){
-  pendingSignal="WAIT";
- signalCount=0;
- stableSignal="WAIT";
- lastSignalCandleEpoch=null;
- pendingBacktestSignal="WAIT";
- pendingBacktestEntry=null;
- ["trend","rsi","ema","macd","support","resistance","score"]
- .forEach(id=>document.getElementById(id).textContent="--");
- document.getElementById("signal").textContent="WAIT";
- document.getElementById("reason").textContent="Waiting for data.";
-}
-
-function updateAnalysis(){
- if(candles.length<25)return;
-
- const closes=candles.map(c=>c.close);
- const last=closes[closes.length-1];
- const previous=closes[closes.length-2];
- const fast=ema(closes,9);
- const slow=ema(closes,21);
- const rsi=calculateRSI(closes);
-
- const macdValues=[];
-for(let i=25;i<closes.length;i++){
- const values=closes.slice(0,i+1);
- macdValues.push(ema(values,12)-ema(values,26));
-}
-const macdLine=macdValues[macdValues.length-1];
-const signalLine=ema(macdValues,9);
-const macdUp=macdLine>signalLine && macdLine>0;
-
- const recent=candles.slice(-20);
- const support=Math.min(...recent.map(c=>c.low));
- const resistance=Math.max(...recent.map(c=>c.high));
-
- const rising=closes[closes.length-1]>closes[closes.length-5];
- const falling=closes[closes.length-1]<closes[closes.length-5];
-
- const trendUp=fast>slow && rising;
- const trendDown=fast<slow && falling;
- const rsiUp=rsi>50 && rsi<70;
- const rsiDown=rsi<50 && rsi>30;
- const emaUp=fast>slow;
- const emaDown=fast<slow;
-
- let up=0,down=0;
- if(trendUp)up++;
- if(trendDown)down++;
- if(rsiUp)up++;
- if(rsiDown)down++;
- if(macdUp)up++;
- if(macdLine<signalLine && macdLine<0)down++;
- if(last>previous)up++;
- if(last<previous)down++;
-
- let decision="WAIT";
- let score=Math.max(up,down)/4*100;
- let explanation="Signals are mixed. Wait for more confirmation.";
-
- if(up>=3 && up>down){
-  decision="RISE";
-  explanation="Several bullish conditions agree. This is an experimental setup, not a guarantee.";
- }else if(down>=3 && down>up){
- 
-
- 
- 
-
-
- 
-
-
-  decision="FALL";
-  explanation="Several bearish conditions agree. This is an experimental setup, not a guarantee.";
- }
-
- let signalCandleEpoch=candles[candles.length-1].epoch;
-
-if(signalCandleEpoch !== lastSignalCandleEpoch){
- if(decision === pendingSignal){
-  signalCount++;
- }else{
-  pendingSignal=decision;
-  signalCount=1;
- }
- lastSignalCandleEpoch=signalCandleEpoch;
- if(signalCount>=3){
-  stableSignal=pendingSignal;
- }
-}
-const rawDecision=decision;
-decision=stableSignal;
-
-if(decision==="WAIT"){
- if(rawDecision==="WAIT"){
-  explanation="Not enough indicators agree. Waiting for a clearer setup.";
- }else{
-  explanation=rawDecision+" conditions detected. Waiting for 3 candle confirmations ("+signalCount+"/3).";
- }
-}
- updateRiskManagement(decision,last,support,resistance);
- document.getElementById("trend").textContent=
-  trendUp?"Uptrend":trendDown?"Downtrend":"Mixed / sideways";
- document.getElementById("rsi").textContent=rsi.toFixed(2);
- document.getElementById("ema").textContent=emaUp?"Bullish": "Bearish";
- document.getElementById("macd").textContent=macdUp?"Bullish":"Bearish";
- document.getElementById("support").textContent=support;
- document.getElementById("resistance").textContent=resistance;
- document.getElementById("score").textContent=Math.round(score)+"% agreement";
- document.getElementById("signal").textContent=decision;
- document.getElementById("signal").className="signal "+
-  (decision==="RISE"?"green":decision==="FALL"?"red":"yellow");
- document.getElementById("reason").textContent=explanation;
- document.getElementById("count").textContent=candles.length;
-
- document.getElementById("prices").textContent=
-  closes.slice(-12).map(v=>v).join("  |  ");
-analyseSignal(decision, score, explanation);
-
-}
-</script><script>
-const riskCard = document.createElement("div");
-riskCard.className = "card";
-riskCard.innerHTML = `
-<h3>AI Risk Management</h3>
-<div><span>Entry price</span><strong id="entry">--</strong></div>
-<div><span>Stop loss</span><strong id="sl">--</strong></div>
-<div><span>Take profit</span><strong id="tp">--</strong></div>
-<div><span>Risk / Reward</span><strong>1 : 2</strong></div>
-<p id="risknote">Waiting for market data.</p>
-`;
-document.body.insertBefore(riskCard, document.body.lastElementChild);
- let lastRiskDecision="WAIT";
-
-function updateRiskManagement(decision,entry,support,resistance){
- const entryEl=document.getElementById("entry");
- const slEl=document.getElementById("sl");
- const tpEl=document.getElementById("tp");
- const note=document.getElementById("risknote");
-
- if(decision==="WAIT"){
-  lastRiskDecision="WAIT";
-  entryEl.textContent="--";
-  slEl.textContent="--";
-  tpEl.textContent="--";
-  note.textContent="Waiting for confirmed signal.";
-  return;
- }
-
- if(decision===lastRiskDecision)return;
-
- const risk=decision==="RISE"?entry-support:resistance-entry;
- if(!Number.isFinite(risk)||risk<=0)return;
-
- const stop=decision==="RISE"?support:resistance;
- const target=decision==="RISE"?entry+risk*2:entry-risk*2;
- const digits=Math.min(8,Math.max(2,(String(entry).split(".")[1]||"").length));
-
- entryEl.textContent=entry.toFixed(digits);
- slEl.textContent=stop.toFixed(digits);
- tpEl.textContent=target.toFixed(digits);
- note.textContent=decision+" setup · Analysis only.";
- lastRiskDecision=decision;
-}
-</script><script>
-const signalBox = document.createElement("div");
-signalBox.className = "card";
-signalBox.innerHTML = `
-<h3>AI SIGNAL CONFIRMATION</h3>
-<p id="aiSignal">Analysing market...</p>
-<p id="aiConfidence">Confidence: Calculating...</p>
-<p id="aiReason">Waiting for confirmation.</p>
-`;
-document.body.insertBefore(signalBox, document.body.lastElementChild);
-
-function analyseSignal(decision, score, explanation) {
-document.getElementById("aiSignal").textContent = "Signal: " + decision;
-document.getElementById("aiConfidence").textContent =
-"Indicator agreement: " + Math.round(score) + "%";
-document.getElementById("aiReason").textContent = explanation;
-}
-
-const backtest = document.createElement("div");
-backtest.className = "card";
-backtest.innerHTML = `
-<h3>NASRA AI BACKTESTING ENGINE</h3>
-<p>One-candle forward signal test</p>
-<div>Trades tested: <strong id="btTotal">0</strong></div>
-<div>Wins: <strong id="btWins">0</strong></div>
-<div>Losses: <strong id="btLosses">0</strong></div>
-<div>Win rate: <strong id="btRate">0%</strong></div>
-<button id="btWin">Record Win</button>
-<button id="btLoss">Record Loss</button>
-<button id="btReset">Reset Results</button>
-<p id="btStatus">Ready for testing.</p>
-`;
-document.body.insertBefore(backtest, document.body.lastElementChild);
-
-let wins = Number(localStorage.getItem("nasraWins") || 0);
-let losses = Number(localStorage.getItem("nasraLosses") || 0);
-
-function updateBacktest() {
- const total = wins + losses;
-
- localStorage.setItem("nasraWins", wins);
- localStorage.setItem("nasraLosses", losses);
-
- document.getElementById("btTotal").textContent = total;
- document.getElementById("btWins").textContent = wins;
- document.getElementById("btLosses").textContent = losses;
- document.getElementById("btRate").textContent =
-  total ? (wins / total * 100).toFixed(1) + "%" : "0%";
-}
-updateBacktest();
-
-document.getElementById("btWin").onclick = () => {
-wins++;
-updateBacktest();
-document.getElementById("btStatus").textContent = "Win recorded.";
-};
-
-document.getElementById("btLoss").onclick = () => {
-losses++;
-updateBacktest();
-document.getElementById("btStatus").textContent = "Loss recorded.";
-};
-
-document.getElementById("btReset").onclick = () => {
-wins = 0;
-losses = 0;
-updateBacktest();
-document.getElementById("btStatus").textContent = "Results reset.";
-};
- </script>
+$('reconnect').addEventListener('click',connect);
+$('market').addEventListener('change',()=>{loadStats();connect()});
+$('timeframe').addEventListener('change',()=>{loadStats();connect()});
+$('reset').addEventListener('click',()=>{if(confirm('Reset wins and losses for this market and timeframe?')){stats={wins:0,losses:0};saveStats();log('Backtest stats reset.')}});
+window.addEventListener('online',connect);
+window.addEventListener('beforeunload',()=>{manualClose=true;if(retryTimer)clearTimeout(retryTimer);if(ws)ws.close()});
+loadStats();connect();
+})();
+</script>
 </body>
 </html>
