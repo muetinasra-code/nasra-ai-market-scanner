@@ -86,7 +86,7 @@ function connect(){
  if(d.ohlc){const x=normalize(d.ohlc),i=candles.findIndex(c=>c.epoch===x.epoch);if(i>=0)candles[i]=x;else candles.push(x);candles.sort((a,b)=>a.epoch-b.epoch);if(candles.length>250)candles=candles.slice(-250);$('candles').textContent=candles.length;setStatus('LIVE STREAMING',true);processClosedCandle()}
  };
  ws.onerror=()=>{setStatus('CONNECTION ISSUE');log('Connection issue; waiting for reconnect.')};
- ws.onclose=()=>{if(!manualClose){setStatus('DISCONNECTED');scheduleReconnect()}};
+ws.onclose=e=>{if(!manualClose){setStatus('DISCONNECTED');log('Disconnected · Code: '+e.code+' · Reason: '+(e.reason||'Not provided'));scheduleReconnect()}};
 }
 $('reconnect').addEventListener('click',connect);
 $('market').addEventListener('change',()=>{loadStats();connect()});
