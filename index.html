@@ -54,10 +54,23 @@ function analyse(){
  const cl=closed.map(x=>x.close),last=closed[closed.length-1],e9=ema(cl,9),e21=ema(cl,21),rv=rsi(cl);
  const macdSeries=[];for(let i=25;i<cl.length;i++){const fast=ema(cl.slice(0,i+1),12),slow=ema(cl.slice(0,i+1),26);if(fast!==null&&slow!==null)macdSeries.push(fast-slow)}
  const mac=macdSeries.length?macdSeries[macdSeries.length-1]:null,sig=ema(macdSeries,9),hist=mac!==null&&sig!==null?mac-sig:null;
- const votesUp=[e9!==null&&e21!==null&&e9>e21,rv!==null&&rv>52&&rv<70,hist!==null&&hist>0,last.close>last.open];
- const votesDown=[e9!==null&&e21!==null&&e9<e21,rv!==null&&rv<48&&rv>30,hist!==null&&hist<0,last.close<last.open];
- const up=votesUp.filter(Boolean).length,down=votesDown.filter(Boolean).length;
- return {direction:up>=3?'RISE':down>=3?'FALL':'WAIT',agreement:Math.max(up,down),e9,e21,rv,hist,last,trend:e9>e21?'BULLISH':e9<e21?'BEARISH':'SIDEWAYS',support:Math.min(...closed.slice(-20).map(x=>x.low)),resistance:Math.max(...closed.slice(-20).map(x=>x.high))};
+  const votesUp=[
+    e9!==null&&e21!==null&&e9>e21,
+    rv!==null&&rv>=50&&rv<70,
+    hist!==null&&hist>0,
+    last.close>last.open
+  ];
+  const votesDown=[
+    e9!==null&&e21!==null&&e9<e21,
+    rv!==null&&rv>30&&rv<=50,
+    hist!==null&&hist<0,
+    last.close<last.open
+  ];
+  const up=votesUp.filter(Boolean).length,down=votesDown.filter(Boolean).length;
+  return {direction:up===4?'RISE':down===4?'FALL':'WAIT',agreement:Math.max(up,down),e9,e21,rv,hist,last,trend:e9>e21?'BULLISH':e9<e21?'BEARISH':'SIDEWAYS',support:Math.min(...closed.slice(-20).map(x=>x.low)),resistance:Math.max(...closed.slice(-20).map(x=>x.high))};
+ 
+
+
 }
 function processClosedCandle(){
  if(candles.length<31)return;
